@@ -252,3 +252,21 @@ describe("newly added endpoints", () => {
     expect(lastCall().method).toBe("PATCH");
   });
 });
+
+describe("empty response bodies", () => {
+  it("notifications.create resolves undefined on an empty 202", async () => {
+    const emptyKit = createAssemblyKit({
+      apiKey: "test-key",
+      workspaceId: "ws-1",
+      retryCount: 0,
+      fetch: async () => new Response(null, { status: 202 }),
+    });
+    await expect(
+      emptyKit.notifications.create({
+        deliveryTargets: { inProduct: { body: "Hi", title: "Hello" } },
+        recipientId: "cl-1",
+        senderId: "iu-1",
+      }),
+    ).resolves.toBeUndefined();
+  });
+});

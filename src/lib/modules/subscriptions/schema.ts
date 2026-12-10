@@ -1,3 +1,13 @@
+import {
+  InvoiceLineItemRequestSchema,
+  InvoicePaymentMethodPreferenceRequestSchema,
+} from "src/lib/modules/invoices/schema";
+import type {
+  InvoiceLineItemRequest,
+  InvoicePaymentMethodPreferenceRequest,
+} from "src/lib/modules/invoices/schema";
+import { BillingPeriodSchema } from "src/lib/modules/prices/schema";
+import type { BillingPeriod } from "src/lib/modules/prices/schema";
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
@@ -50,12 +60,47 @@ export const SubscriptionsResponseSchema: z.ZodType<SubscriptionsResponse> = z.o
 // Request types
 // ---------------------------------------------------------------------------
 
+export type SubscriptionCollectionMethod = "chargeAutomatically" | "sendInvoice";
+
+export const SubscriptionCollectionMethodSchema: z.ZodType<SubscriptionCollectionMethod> = z.enum([
+  "sendInvoice",
+  "chargeAutomatically",
+]);
+
+/**
+ * Bill a client (`clientId`, plus `companyId` when the client belongs to more
+ * than one company) or a company (`companyId` alone).
+ */
 export interface SubscriptionCreateRequest {
-  clientId: string;
+  clientId?: string;
+  collectionMethod?: SubscriptionCollectionMethod;
   companyId?: string;
+  currency?: string;
+  daysUntilDue?: number;
+  interval?: BillingPeriod;
+  intervalCount?: number;
+  /** Required unless `templateId` is set. */
+  lineItems?: InvoiceLineItemRequest[];
+  memo?: string;
+  paymentMethodPreferences?: InvoicePaymentMethodPreferenceRequest[];
+  /** @deprecated Use `clientId`/`companyId` instead. Must not be combined with them. */
+  recipientId?: string;
+  taxPercentage?: number;
+  templateId?: string;
 }
 
 export const SubscriptionCreateRequestSchema: z.ZodType<SubscriptionCreateRequest> = z.object({
-  clientId: z.string(),
+  clientId: z.string().optional(),
+  collectionMethod: SubscriptionCollectionMethodSchema.optional(),
   companyId: z.string().optional(),
+  currency: z.string().optional(),
+  daysUntilDue: z.number().optional(),
+  interval: BillingPeriodSchema.optional(),
+  intervalCount: z.number().optional(),
+  lineItems: z.array(InvoiceLineItemRequestSchema).optional(),
+  memo: z.string().optional(),
+  paymentMethodPreferences: z.array(InvoicePaymentMethodPreferenceRequestSchema).optional(),
+  recipientId: z.string().optional(),
+  taxPercentage: z.number().optional(),
+  templateId: z.string().optional(),
 });

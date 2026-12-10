@@ -23,6 +23,8 @@ import {
   TEST_WORKSPACE_ID,
   TOKEN_WITH_BASE_URL,
   TOKEN_WITH_TOKEN_ID,
+  V2_CLIENT_TOKEN,
+  V2_INTERNAL_USER_TOKEN,
 } from "./fixtures/tokens";
 
 // ---------------------------------------------------------------------------
@@ -139,6 +141,33 @@ describe("AssemblyToken decryption", () => {
     });
     expect(t.payload.workspaceId).toBe(BLOCK_ALIGNED_WORKSPACE_ID);
     expect(t.payload.internalUserId).toBe(TEST_INTERNAL_USER_ID);
+  });
+
+  it("v2 client token → { workspaceId, clientId, companyId }", () => {
+    const t = new AssemblyToken({ apiKey: TEST_API_KEY, token: V2_CLIENT_TOKEN });
+    expect(t.payload.workspaceId).toBe(TEST_WORKSPACE_ID);
+    expect(t.payload.clientId).toBe(TEST_CLIENT_ID);
+    expect(t.payload.companyId).toBe(TEST_COMPANY_ID);
+  });
+
+  it("v2 internal user token → { workspaceId, internalUserId }", () => {
+    const t = new AssemblyToken({ apiKey: TEST_API_KEY, token: V2_INTERNAL_USER_TOKEN });
+    expect(t.payload.workspaceId).toBe(TEST_WORKSPACE_ID);
+    expect(t.payload.internalUserId).toBe(TEST_INTERNAL_USER_ID);
+  });
+
+  it("v2 token with the wrong apiKey → AssemblyInvalidTokenError", () => {
+    expect(() => new AssemblyToken({ apiKey: "wrong-key", token: V2_CLIENT_TOKEN })).toThrow(
+      AssemblyInvalidTokenError,
+    );
+  });
+
+  it("tampered v2 token → AssemblyInvalidTokenError", () => {
+    const last = V2_CLIENT_TOKEN.at(-1) === "A" ? "B" : "A";
+    const tampered = `${V2_CLIENT_TOKEN.slice(0, -1)}${last}`;
+    expect(() => new AssemblyToken({ apiKey: TEST_API_KEY, token: tampered })).toThrow(
+      AssemblyInvalidTokenError,
+    );
   });
 });
 

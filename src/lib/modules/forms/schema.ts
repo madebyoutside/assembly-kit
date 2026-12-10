@@ -5,6 +5,7 @@ import { z } from "zod";
 // ---------------------------------------------------------------------------
 
 export type FormFieldType =
+  | "currency"
   | "date"
   | "dropdown"
   | "email"
@@ -27,6 +28,7 @@ export const FormFieldTypeSchema: z.ZodType<FormFieldType> = z.enum([
   "email",
   "date",
   "dropdown",
+  "currency",
 ]);
 
 export type FormVisibility = "allClients" | "requestedClients";

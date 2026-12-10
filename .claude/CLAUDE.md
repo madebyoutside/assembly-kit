@@ -140,10 +140,15 @@ This applies to every `export const`, `export function`, `export class`, and `ex
 
 **Token decryption utilities** (standalone, not used by `createAssemblyKit`):
 
-1. HMAC-SHA256(apiKey).hex.slice(0,32) → 128-bit key
-2. AES-128-CBC decrypt: first 16 bytes of hex blob = IV, rest = ciphertext
-3. Dual strategy: native autoPadding first, manual PKCS7 fallback for Node 24 (OpenSSL 3.4/3.5)
-4. JSON.parse → validate with `TokenPayloadSchema` (unknown fields silently dropped)
+Two wire formats, chosen by prefix (mirrors `decryptSessionToken` in `@assembly-js/node-sdk` ≥ 4.5):
+
+- **`v2.` tokens:** unpadded base64url of nonce (12 B) ‖ ciphertext ‖ tag (16 B). AES-256-GCM, key = HMAC-SHA256(apiKey, `"assembly-session-token-v2"`), AAD = `"v2."`.
+- **Legacy hex tokens:**
+  1. HMAC-SHA256(apiKey).hex.slice(0,32) → 128-bit key
+  2. AES-128-CBC decrypt: first 16 bytes of hex blob = IV, rest = ciphertext
+  3. Dual strategy: native autoPadding first, manual PKCS7 fallback for Node 24 (OpenSSL 3.4/3.5)
+
+Both then JSON.parse → validate with `TokenPayloadSchema` (unknown fields silently dropped). `createToken` emits the legacy format only.
 
 Always import crypto as `import { ... } from 'node:crypto'` (explicit `node:` prefix for Bun + Node compat).
 

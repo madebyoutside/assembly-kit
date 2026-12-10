@@ -573,13 +573,20 @@ A message sent by an Internal User or Client inside a Message Channel. Supports 
 
 | Field                      | Type          | Required | Description                                                                 |
 | -------------------------- | ------------- | -------- | --------------------------------------------------------------------------- |
-| `clientId`                 | string        | Yes      | Client ID                                                                   |
-| `companyId`                | string        | No       | Company ID                                                                  |
+| `clientId`                 | string        | No       | Client to bill. Add `companyId` when the client is in more than one company |
+| `companyId`                | string        | No       | Company to bill (alone), or which of the client's companies is billed       |
 | `lineItems`                | array(object) | Yes      | Line items with `amount`, `description`, `priceId`, `productId`, `quantity` |
+| `collectionMethod`         | string        | No       | `sendInvoice` (default), `chargeAutomatically`, `paymentLink` (deprecated)  |
 | `currency`                 | string        | No       | Currency code                                                               |
-| `dueDate`                  | string        | No       | Due date                                                                    |
+| `daysUntilDue`             | number        | No       | Capped at 30. Forces `sendInvoice` and overrides `dueDate`                  |
+| `dueDate`                  | string        | No       | Due date (used only without `daysUntilDue`)                                 |
 | `memo`                     | string        | No       | Invoice memo                                                                |
 | `paymentMethodPreferences` | array(object) | No       | Payment method configs                                                      |
+| `status`                   | string        | No       | `draft` saves without sending or charging                                   |
+| `subscriptionId`           | string        | No       | Subscription ID                                                             |
+| `taxPercentage`            | number        | No       | Tax rate                                                                    |
+| `templateId`               | string        | No       | Invoice template ID                                                         |
+| `recipientId`              | string        | No       | Deprecated. Must not be combined with `clientId`/`companyId`                |
 
 ### 6.5 Subscription Templates
 
@@ -616,10 +623,10 @@ A message sent by an Internal User or Client inside a Message Channel. Supports 
 
 **Create Subscription Request Body:**
 
-| Field       | Type   | Required | Description |
-| ----------- | ------ | -------- | ----------- |
-| `clientId`  | string | Yes      | Client ID   |
-| `companyId` | string | No       | Company ID  |
+Same recipient rules as Create Invoice (`clientId` and/or `companyId`; `recipientId` deprecated).
+Also accepts `collectionMethod` (`sendInvoice` | `chargeAutomatically`), `currency`, `daysUntilDue`,
+`interval`, `intervalCount`, `lineItems` (required unless `templateId`), `memo`,
+`paymentMethodPreferences`, `taxPercentage` and `templateId`.
 
 ### 6.7 Payments
 
@@ -1082,6 +1089,10 @@ Notifications can target internal users (notification center) and clients (badge
 | `deliveryTargets.inProduct.body`  | string | Yes      | In-product notification body       |
 | `deliveryTargets.email.subject`   | string | No       | Email subject                      |
 | `deliveryTargets.email.body`      | string | No       | Email body                         |
+
+Returns `202` with an empty body (no notification created) when a client recipient can't see the app,
+or the recipient's notification settings disable every requested delivery target. `notifications.create()`
+resolves `undefined` in that case.
 
 ---
 

@@ -42,7 +42,7 @@
     "p-throttle": "^8.1.0"
   },
   "devDependencies": {
-    "@assembly-js/app-bridge": "^1.4.0",
+    "@assembly-js/app-bridge": "^2.1.0",
     "@types/node": "^25.6.0",
     "@types/react": "^19.2.14",
     "@typescript/native-preview": "7.0.0-dev.20260505.1",
@@ -54,7 +54,7 @@
     "zod": "^4.4.3"
   },
   "peerDependencies": {
-    "@assembly-js/app-bridge": "^1.1.1",
+    "@assembly-js/app-bridge": "^1.1.1 || ^2.0.0",
     "pino": ">=9",
     "pino-pretty": ">=11",
     "react": ">=18",

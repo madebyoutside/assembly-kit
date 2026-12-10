@@ -136,7 +136,8 @@ Standalone token decryption (not required for normal SDK usage):
 ```ts
 import { AssemblyToken, createToken } from "assembly-kit";
 
-const token = new AssemblyToken({ token: encryptedHex, apiKey });
+// Accepts both the legacy hex token and the newer `v2.`-prefixed token
+const token = new AssemblyToken({ token: encryptedToken, apiKey });
 token.workspaceId; // string
 token.clientId; // string | undefined
 token.companyId; // string | undefined

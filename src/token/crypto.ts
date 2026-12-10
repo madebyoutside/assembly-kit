@@ -75,8 +75,50 @@ const decryptManual = ({ ciphertext, iv, keyBuffer }: CipherParts): string => {
   return stripPkcs7(raw).toString("utf8");
 };
 
+const V2_PREFIX = "v2.";
+const V2_KEY_LABEL = "assembly-session-token-v2";
+const GCM_NONCE_BYTES = 12;
+const GCM_TAG_BYTES = 16;
+
+const deriveV2Key = (apiKey: string): Buffer =>
+  createHmac("sha256", apiKey).update(V2_KEY_LABEL).digest();
+
 /**
- * Decrypt an AES-128-CBC encrypted token string using the API key.
+ * Decrypt a `v2.` session token: unpadded base64url of
+ * nonce (12 bytes) || ciphertext || GCM tag (16 bytes), AES-256-GCM with
+ * `"v2."` as additional authenticated data.
+ */
+const decryptV2 = ({
+  apiKey,
+  encryptedToken,
+}: {
+  apiKey: string;
+  encryptedToken: string;
+}): string => {
+  const body = encryptedToken.slice(V2_PREFIX.length);
+  if (!/^[\w-]*$/.test(body)) throw new Error("Invalid v2 token encoding");
+
+  const raw = Buffer.from(body, "base64url");
+  if (raw.length < GCM_NONCE_BYTES + GCM_TAG_BYTES) throw new Error("v2 token too short");
+
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    deriveV2Key(apiKey),
+    raw.subarray(0, GCM_NONCE_BYTES),
+  );
+  decipher.setAAD(Buffer.from(V2_PREFIX));
+  decipher.setAuthTag(raw.subarray(raw.length - GCM_TAG_BYTES));
+  return Buffer.concat([
+    decipher.update(raw.subarray(GCM_NONCE_BYTES, raw.length - GCM_TAG_BYTES)),
+    decipher.final(),
+  ]).toString("utf8");
+};
+
+/**
+ * Decrypt a session token string using the API key.
+ *
+ * Tokens prefixed with `v2.` are AES-256-GCM (see `decryptV2`). Anything else
+ * is the legacy AES-128-CBC format below.
  *
  * The encrypted token is a hex-encoded binary blob where:
  * - First 16 bytes = IV (initialization vector)
@@ -96,6 +138,8 @@ export const decryptTokenString = ({
   apiKey: string;
   encryptedToken: string;
 }): string => {
+  if (encryptedToken.startsWith(V2_PREFIX)) return decryptV2({ apiKey, encryptedToken });
+
   const parts = parseEncryptedToken({ apiKey, encryptedToken });
 
   try {

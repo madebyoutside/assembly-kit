@@ -421,6 +421,8 @@ const encrypted = createToken({
 // encrypted is a hex-encoded AES-128-CBC encrypted string
 ```
 
+`new AssemblyToken()` also accepts the newer `v2.`-prefixed (AES-256-GCM) session tokens; `createToken` still produces the legacy hex format.
+
 The payload is validated against `TokenPayloadSchema` before encryption. Throws `AssemblyInvalidTokenError` if validation fails. Each call produces a different ciphertext (random IV).
 
 ### Logger

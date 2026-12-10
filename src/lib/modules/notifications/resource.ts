@@ -20,9 +20,14 @@ export class NotificationsResource {
     this.#validate = validateResponses;
   }
 
-  /** Create a new notification. */
-  async create(body: NotificationCreateRequest): Promise<Notification> {
+  /**
+   * Create a new notification. Resolves `undefined` when Assembly accepts the
+   * request without creating one (recipient can't see the app, or their
+   * notification settings disable every requested delivery target).
+   */
+  async create(body: NotificationCreateRequest): Promise<Notification | undefined> {
     const raw = await this.#transport.post<unknown>("v1/notifications", body);
+    if (raw === undefined) return undefined;
     return parseResponse({
       schema: NotificationResponseSchema,
       data: raw,

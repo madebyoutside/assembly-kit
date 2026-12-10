@@ -113,3 +113,12 @@ export const PROXY_TOKEN: string = encryptPayload(TEST_API_KEY, {
   internalUserId: TEST_INTERNAL_USER_ID,
   workspaceId: TEST_WORKSPACE_ID,
 });
+
+// ---------------------------------------------------------------------------
+// v2 (AES-256-GCM) tokens, cross-checked against @assembly-js/node-sdk 4.5.0's decryptSessionToken
+// ---------------------------------------------------------------------------
+export const V2_CLIENT_TOKEN: string =
+  "v2.1u3IY-dXdXJDRAGrYRbKO2txIKUBnQAIi6pfzdRSLzv-cU-rZmGMKYX2mKv1bjXPyeGquWDwHN00sr4rmvk-u_G1A0eDQyVVUAudtzbBXufZ0haTzww8USYmsOLE-ji7oyKJ_xcGI06rvBonxmDtmOlgp36RJJ2cxqrNBz5J1g3gDuE2h4qn-jolS0US-CXVE312maSz0LjsnhtnKelm_B24nZlLIlMeNW7b6UdAvryT5X5bGHxGBr9aKa92qS7N";
+
+export const V2_INTERNAL_USER_TOKEN: string =
+  "v2.LOnPl1ZlT_qO97m939IDQqKcSol654Y173Cp-XfPzEKprYU23rUgiB6xuq37Eo14QXabA3v6bNEfD0ZcK7ELHoQt4C7vOM65BEp4kz3pxK8OHqKGoUdlxSdCIZiM-u_RJ_YnhVtpQRG0Zcj-yvsmrbK950EFh-ON3fC_caiTGxOpLza7vzNP23wejbyBeQzO";
