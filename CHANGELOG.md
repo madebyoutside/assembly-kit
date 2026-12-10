@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/madebyoutside/assembly-kit/compare/v0.1.1...v0.2.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* notifications.create() now resolves Notification | undefined.
+
+### Features
+
+* sync with node-sdk 4.5 and app-bridge 2.x ([#47](https://github.com/madebyoutside/assembly-kit/issues/47)) ([7671d69](https://github.com/madebyoutside/assembly-kit/commit/7671d6944ef3c16ec850f755a1f0d50733b0e3e7))
+
 ## [0.1.1](https://github.com/madebyoutside/assembly-kit/compare/v0.1.0...v0.1.1) (2026-11-23)
 
 
