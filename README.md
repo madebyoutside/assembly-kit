@@ -166,7 +166,7 @@ const kit = createAssemblyKit({
 | `contractTemplates`     | `list()`, `retrieve()`, `listAll()`                                                                                                                              |
 | `contracts`             | `list()`, `retrieve()`, `send()`                                                                                                                                 |
 | `forms`                 | `list()`, `retrieve()`, `create()`, `listSubmissions()`, `listAllSubmissions()`, `listAll()`                                                                     |
-| `formResponses`         | `list()`, `create()`                                                                                                                                             |
+| `formResponses`         | `list()`, `create()`, `listAll()`                                                                                                                                |
 | `tasks`                 | `list()`, `retrieve()`, `create()`, `update()`, `delete()`, `listAll()`                                                                                          |
 | `taskComments`          | `list()`, `retrieve()`, `delete()`, `listAll()`                                                                                                                  |
 | `taskTemplates`         | `list()`, `retrieve()`, `listAll()`                                                                                                                              |
@@ -421,6 +421,8 @@ const encrypted = createToken({
 // encrypted is a hex-encoded AES-128-CBC encrypted string
 ```
 
+`new AssemblyToken()` also accepts the newer `v2.`-prefixed (AES-256-GCM) session tokens; `createToken` still produces the legacy hex format.
+
 The payload is validated against `TokenPayloadSchema` before encryption. Throws `AssemblyInvalidTokenError` if validation fails. Each call produces a different ciphertext (random IV).
 
 ### Logger
@@ -453,6 +455,8 @@ const log = process.env.NODE_ENV === "development" ? await createPrettyLogger() 
 ### App Bridge (React Hooks)
 
 React hooks that register UI elements in the Assembly dashboard header from an embedded iframe app. Handles setup, cleanup, and `beforeunload` automatically.
+
+Inline objects and arrays are fine: a header slot is only re-sent when its visible content (labels, icons, colors, which items are clickable) changes, and clicks always call the latest handler, so there's no need to memoize.
 
 Requires `react >= 18` and `@assembly-js/app-bridge` as peer dependencies:
 
@@ -519,9 +523,32 @@ function MyApp() {
 }
 ```
 
+#### `useBreadcrumbs`
+
+Sets the breadcrumb trail. Items with an `onClick` render as links; `onRootClick` makes the app-name crumb the host prepends clickable (app-bridge ≥ 1.4):
+
+```tsx
+import { useBreadcrumbs } from "assembly-kit/bridge-ui";
+
+useBreadcrumbs([{ label: "Tiers", onClick: () => router.push("/tiers") }, { label: "Gold" }], {
+  onRootClick: () => router.push("/"),
+});
+```
+
+#### `useIsEmbedded`
+
+`true` when the app runs inside an iframe (e.g. the Assembly dashboard), so a page can hide a title the host header already shows. Returns `false` during server rendering and hydration:
+
+```tsx
+import { useIsEmbedded } from "assembly-kit/bridge-ui";
+
+const embedded = useIsEmbedded();
+return embedded ? null : <h1>Tiers</h1>;
+```
+
 #### Visibility toggle
 
-All hooks accept an optional second argument to control visibility. When `false`, the slot is cleared. Defaults to `true`:
+The CTA and actions-menu hooks accept an optional second argument to control visibility. When `false`, the slot is cleared. Defaults to `true`:
 
 ```tsx
 usePrimaryCta({ label: "Save", onClick: () => save() }, false);
@@ -538,7 +565,7 @@ useActionsMenu([{ label: "Archive", onClick: () => archive() }], hasItems);
 | `assembly-kit/schemas`   | All Zod schemas and inferred types (no client dependency)                                   |
 | `assembly-kit/token`     | `AssemblyToken`, `createToken`, `ClientTokenPayload`, `InternalUserTokenPayload`            |
 | `assembly-kit/logger`    | `createLogger`, `createPrettyLogger`, `logger`                                              |
-| `assembly-kit/bridge-ui` | `usePrimaryCta`, `useSecondaryCta`, `useActionsMenu`                                        |
+| `assembly-kit/bridge-ui` | `usePrimaryCta`, `useSecondaryCta`, `useActionsMenu`, `useBreadcrumbs`, `useIsEmbedded`     |
 
 ## Development
 

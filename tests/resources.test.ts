@@ -252,3 +252,44 @@ describe("newly added endpoints", () => {
     expect(lastCall().method).toBe("PATCH");
   });
 });
+
+describe("formResponses pagination", () => {
+  it("list forwards limit/nextToken and listAll follows nextToken", async () => {
+    const pages = [{ data: [{ id: "fr-1" }], nextToken: "t2" }, { data: [{ id: "fr-2" }] }];
+    const urls: string[] = [];
+    const pagedKit = createAssemblyKit({
+      apiKey: "test-key",
+      workspaceId: "ws-1",
+      validateResponses: false,
+      retryCount: 0,
+      fetch: async (input, init) => {
+        urls.push(new Request(input as Request | string, init).url);
+        return Response.json(pages[urls.length - 1]);
+      },
+    });
+    const all = await pagedKit.formResponses.listAll({ formId: "fm-1", limit: 1 });
+    expect(all.map((r) => r.id)).toEqual(["fr-1", "fr-2"]);
+    const second = new URL(urls[1] ?? "");
+    expect(second.pathname).toBe("/v1/forms/fm-1/form-responses");
+    expect(second.searchParams.get("nextToken")).toBe("t2");
+    expect(second.searchParams.get("limit")).toBe("1");
+  });
+});
+
+describe("empty response bodies", () => {
+  it("notifications.create resolves undefined on an empty 202", async () => {
+    const emptyKit = createAssemblyKit({
+      apiKey: "test-key",
+      workspaceId: "ws-1",
+      retryCount: 0,
+      fetch: async () => new Response(null, { status: 202 }),
+    });
+    await expect(
+      emptyKit.notifications.create({
+        deliveryTargets: { inProduct: { body: "Hi", title: "Hello" } },
+        recipientId: "cl-1",
+        senderId: "iu-1",
+      }),
+    ).resolves.toBeUndefined();
+  });
+});

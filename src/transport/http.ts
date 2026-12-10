@@ -1,4 +1,5 @@
 import ky, { HTTPError } from "ky";
+import type { ResponsePromise } from "ky";
 import pThrottle from "p-throttle";
 import type { AssemblyError } from "src/errors/base";
 import { AssemblyConnectionError } from "src/errors/connection";
@@ -126,6 +127,12 @@ const mapHttpError = async (error: HTTPError): Promise<AssemblyError> => {
 
 const stripLeadingSlash = (path: string): string => (path.startsWith("/") ? path.slice(1) : path);
 
+// Notification create answers 202 with an empty body when nothing is delivered
+const readJson = async <T>(response: ResponsePromise): Promise<T> => {
+  const text = await response.text();
+  return (text === "" ? undefined : JSON.parse(text)) as T;
+};
+
 const withErrorMapping = async <T>(request: Promise<T>): Promise<T> => {
   try {
     return await request;
@@ -154,6 +161,7 @@ export const createTransport = (options: TransportOptions): Transport => {
 
   const api = ky.create({
     headers: {
+      Accept: "application/json",
       "X-API-Key": options.compoundKey,
       "X-Assembly-SDK-Version": options.sdkVersion,
     },
@@ -175,11 +183,11 @@ export const createTransport = (options: TransportOptions): Transport => {
   return {
     get: <T>(path: string, opts?: RequestOpts): Promise<T> =>
       withErrorMapping(
-        api
-          .get(stripLeadingSlash(path), {
+        readJson<T>(
+          api.get(stripLeadingSlash(path), {
             searchParams: opts?.searchParams,
-          })
-          .json<T>(),
+          }),
+        ),
       ),
 
     getRaw: (path: string, opts?: RequestOpts): Promise<ArrayBuffer> =>
@@ -193,32 +201,32 @@ export const createTransport = (options: TransportOptions): Transport => {
 
     post: <T>(path: string, body?: unknown, opts?: RequestOpts): Promise<T> =>
       withErrorMapping(
-        api
-          .post(stripLeadingSlash(path), {
+        readJson<T>(
+          api.post(stripLeadingSlash(path), {
             json: body,
             searchParams: opts?.searchParams,
-          })
-          .json<T>(),
+          }),
+        ),
       ),
 
     put: <T>(path: string, body?: unknown, opts?: RequestOpts): Promise<T> =>
       withErrorMapping(
-        api
-          .put(stripLeadingSlash(path), {
+        readJson<T>(
+          api.put(stripLeadingSlash(path), {
             json: body,
             searchParams: opts?.searchParams,
-          })
-          .json<T>(),
+          }),
+        ),
       ),
 
     patch: <T>(path: string, body?: unknown, opts?: RequestOpts): Promise<T> =>
       withErrorMapping(
-        api
-          .patch(stripLeadingSlash(path), {
+        readJson<T>(
+          api.patch(stripLeadingSlash(path), {
             json: body,
             searchParams: opts?.searchParams,
-          })
-          .json<T>(),
+          }),
+        ),
       ),
 
     delete: async (path: string, opts?: RequestOpts): Promise<void> => {

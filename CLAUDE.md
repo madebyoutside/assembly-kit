@@ -67,7 +67,7 @@ Access API resources via `kit.<namespace>.<method>()`:
 | `contracts`             | `list()` `retrieve()` `send()`                                                                                                                           |
 | `contractTemplates`     | `list()` `retrieve()`                                                                                                                                    |
 | `forms`                 | `list()` `retrieve()` `create()` `listSubmissions()` `listAllSubmissions()` `listAll()`                                                                  |
-| `formResponses`         | `list()` `create()`                                                                                                                                      |
+| `formResponses`         | `list()` `create()` `listAll()`                                                                                                                          |
 | `files`                 | `list()` `retrieve()` `create()` `delete()` `retrieveDownloadUrl()` `download()` `updateFolderPermissions()` `updateRootFolderPermissions()` `listAll()` |
 | `fileChannels`          | `list()` `retrieve()` `create()` `listAll()`                                                                                                             |
 | `messageChannels`       | `list()` `retrieve()` `create()` `listUnread()` `listAll()`                                                                                              |
@@ -136,7 +136,8 @@ Standalone token decryption (not required for normal SDK usage):
 ```ts
 import { AssemblyToken, createToken } from "assembly-kit";
 
-const token = new AssemblyToken({ token: encryptedHex, apiKey });
+// Accepts both the legacy hex token and the newer `v2.`-prefixed token
+const token = new AssemblyToken({ token: encryptedToken, apiKey });
 token.workspaceId; // string
 token.clientId; // string | undefined
 token.companyId; // string | undefined
@@ -215,12 +216,12 @@ export const getAssemblyKit = cache((apiKey: string, workspaceId: string) =>
 
 ## Entry Points
 
-| Import path              | Key exports                                                                                                          |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `assembly-kit`           | `createAssemblyKit`, `AssemblyKit`, errors, schemas, token utils                                                     |
-| `assembly-kit/schemas`   | All Zod schemas and inferred types                                                                                   |
-| `assembly-kit/client`    | `createAssemblyKit`, `AssemblyKit`, `AssemblyKitOptions`                                                             |
-| `assembly-kit/errors`    | All error classes                                                                                                    |
-| `assembly-kit/token`     | `AssemblyToken`, `createToken`                                                                                       |
-| `assembly-kit/logger`    | `createLogger`, `createPrettyLogger`, `logger` (requires pino peer dep; `createPrettyLogger` also needs pino-pretty) |
-| `assembly-kit/bridge-ui` | `usePrimaryCta`, `useSecondaryCta`, `useActionsMenu` (requires react + @assembly-js/app-bridge peer deps)            |
+| Import path              | Key exports                                                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assembly-kit`           | `createAssemblyKit`, `AssemblyKit`, errors, schemas, token utils                                                                             |
+| `assembly-kit/schemas`   | All Zod schemas and inferred types                                                                                                           |
+| `assembly-kit/client`    | `createAssemblyKit`, `AssemblyKit`, `AssemblyKitOptions`                                                                                     |
+| `assembly-kit/errors`    | All error classes                                                                                                                            |
+| `assembly-kit/token`     | `AssemblyToken`, `createToken`                                                                                                               |
+| `assembly-kit/logger`    | `createLogger`, `createPrettyLogger`, `logger` (requires pino peer dep; `createPrettyLogger` also needs pino-pretty)                         |
+| `assembly-kit/bridge-ui` | `usePrimaryCta`, `useSecondaryCta`, `useActionsMenu`, `useBreadcrumbs`, `useIsEmbedded` (requires react + @assembly-js/app-bridge peer deps) |

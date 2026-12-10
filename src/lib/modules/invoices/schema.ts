@@ -150,22 +150,51 @@ export const InvoicePaymentMethodPreferenceRequestSchema: z.ZodType<InvoicePayme
     type: z.string(),
   });
 
+export type InvoiceCollectionMethod = "chargeAutomatically" | "paymentLink" | "sendInvoice";
+
+export const InvoiceCollectionMethodSchema: z.ZodType<InvoiceCollectionMethod> = z.enum([
+  "sendInvoice",
+  "chargeAutomatically",
+  "paymentLink",
+]);
+
+/**
+ * Bill a client (`clientId`, plus `companyId` when the client belongs to more
+ * than one company) or a company (`companyId` alone).
+ */
 export interface InvoiceCreateRequest {
-  clientId: string;
+  clientId?: string;
+  collectionMethod?: InvoiceCollectionMethod;
   companyId?: string;
   currency?: string;
+  /** Capped at 30. When sent, the invoice is always emailed and `dueDate`/`collectionMethod` are ignored. */
+  daysUntilDue?: number;
   dueDate?: string;
   lineItems: InvoiceLineItemRequest[];
   memo?: string;
   paymentMethodPreferences?: InvoicePaymentMethodPreferenceRequest[];
+  /** @deprecated Use `clientId`/`companyId` instead. Must not be combined with them. */
+  recipientId?: string;
+  /** `"draft"` saves the invoice without sending or charging it. */
+  status?: "draft";
+  subscriptionId?: string;
+  taxPercentage?: number;
+  templateId?: string;
 }
 
 export const InvoiceCreateRequestSchema: z.ZodType<InvoiceCreateRequest> = z.object({
-  clientId: z.string(),
+  clientId: z.string().optional(),
+  collectionMethod: InvoiceCollectionMethodSchema.optional(),
   companyId: z.string().optional(),
   currency: z.string().optional(),
+  daysUntilDue: z.number().optional(),
   dueDate: z.string().optional(),
   lineItems: z.array(InvoiceLineItemRequestSchema),
   memo: z.string().optional(),
   paymentMethodPreferences: z.array(InvoicePaymentMethodPreferenceRequestSchema).optional(),
+  recipientId: z.string().optional(),
+  status: z.literal("draft").optional(),
+  subscriptionId: z.string().optional(),
+  taxPercentage: z.number().optional(),
+  templateId: z.string().optional(),
 });

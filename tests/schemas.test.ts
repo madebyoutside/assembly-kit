@@ -10,6 +10,8 @@ import {
   CustomFieldSchema,
   CustomFieldTypeSchema,
   CustomFieldsCreateResponseSchema,
+  AssemblyFileSchema,
+  FormResponseSchema,
   InternalUserSchema,
   ListCustomFieldResponseSchema,
   NotificationCreateRequestSchema,
@@ -562,5 +564,39 @@ describe("TypeScript type inference", () => {
     } satisfies z.infer<typeof CompanySchema>;
 
     expect(company.id).toBe("co1");
+  });
+});
+
+// ─── FormResponseSchema / AssemblyFileSchema ─────────────────────────────────
+
+describe("FormResponseSchema", () => {
+  it("keeps the submitted answers under fields.formFields", () => {
+    const parsed = FormResponseSchema.parse({
+      createdAt: "2026-12-01T00:00:00Z",
+      fields: {
+        formFields: {
+          "ff-1": { answer: "Yes", title: "Clean?", type: "singleSelect" },
+          "ff-2": { attachmentUrls: ["https://x/1.jpg"], type: "fileUpload" },
+        },
+        status: "completed",
+      },
+      id: "fr-1",
+      object: "formResponse",
+    });
+    expect(parsed.fields?.status).toBe("completed");
+    expect(parsed.fields?.formFields?.["ff-1"]?.answer).toBe("Yes");
+    expect(parsed.fields?.formFields?.["ff-2"]?.attachmentUrls).toEqual(["https://x/1.jpg"]);
+  });
+});
+
+describe("AssemblyFileSchema", () => {
+  it("keeps uploadUrl", () => {
+    const parsed = AssemblyFileSchema.parse({
+      createdAt: "2026-12-01T00:00:00Z",
+      id: "f-1",
+      object: "file",
+      uploadUrl: "https://upload.example/put",
+    });
+    expect(parsed.uploadUrl).toBe("https://upload.example/put");
   });
 });
