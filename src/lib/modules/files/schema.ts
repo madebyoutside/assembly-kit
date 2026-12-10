@@ -17,6 +17,8 @@ export interface AssemblyFile {
   object: "file";
   path?: string;
   updatedAt?: string;
+  /** Pre-signed URL to PUT the file's bytes to. Returned by `files.create()`. */
+  uploadUrl?: string;
   url?: string;
 }
 
@@ -29,6 +31,7 @@ export const AssemblyFileSchema: z.ZodType<AssemblyFile> = z.object({
   object: z.literal("file"),
   path: z.string().optional(),
   updatedAt: z.iso.datetime().optional(),
+  uploadUrl: z.string().optional(),
   url: z.string().optional(),
 });
 

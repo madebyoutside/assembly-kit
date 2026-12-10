@@ -67,7 +67,7 @@ Access API resources via `kit.<namespace>.<method>()`:
 | `contracts`             | `list()` `retrieve()` `send()`                                                                                                                           |
 | `contractTemplates`     | `list()` `retrieve()`                                                                                                                                    |
 | `forms`                 | `list()` `retrieve()` `create()` `listSubmissions()` `listAllSubmissions()` `listAll()`                                                                  |
-| `formResponses`         | `list()` `create()`                                                                                                                                      |
+| `formResponses`         | `list()` `create()` `listAll()`                                                                                                                          |
 | `files`                 | `list()` `retrieve()` `create()` `delete()` `retrieveDownloadUrl()` `download()` `updateFolderPermissions()` `updateRootFolderPermissions()` `listAll()` |
 | `fileChannels`          | `list()` `retrieve()` `create()` `listAll()`                                                                                                             |
 | `messageChannels`       | `list()` `retrieve()` `create()` `listUnread()` `listAll()`                                                                                              |

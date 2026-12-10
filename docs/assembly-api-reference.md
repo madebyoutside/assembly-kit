@@ -861,16 +861,17 @@ Represents the questions and configuration of a form. Responses are stored as Fo
 
 **Object:** `formResponse`
 
-| Property    | Type   | Description          |
-| ----------- | ------ | -------------------- |
-| `id`        | string | Unique identifier    |
-| `object`    | string | `"formResponse"`     |
-| `createdAt` | string | RFC3339 date created |
-| `updatedAt` | string | RFC3339 date updated |
-| `formId`    | string | Associated form ID   |
-| `clientId`  | string | Client ID            |
-| `companyId` | string | Company ID           |
-| `status`    | string | Response status      |
+| Property    | Type   | Description                                                                                                                  |
+| ----------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | string | Unique identifier                                                                                                            |
+| `object`    | string | `"formResponse"`                                                                                                             |
+| `createdAt` | string | RFC3339 date created                                                                                                         |
+| `updatedAt` | string | RFC3339 date updated                                                                                                         |
+| `formId`    | string | Associated form ID                                                                                                           |
+| `clientId`  | string | Client ID                                                                                                                    |
+| `companyId` | string | Company ID                                                                                                                   |
+| `status`    | string | Deprecated — see `fields.status`                                                                                             |
+| `fields`    | object | `formName`, `status`, `submissionDate`, and `formFields` (keyed by field ID: `title`, `type`, `answer`, `attachmentUrls`, …) |
 
 **Endpoints:**
 

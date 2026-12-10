@@ -166,7 +166,7 @@ const kit = createAssemblyKit({
 | `contractTemplates`     | `list()`, `retrieve()`, `listAll()`                                                                                                                              |
 | `contracts`             | `list()`, `retrieve()`, `send()`                                                                                                                                 |
 | `forms`                 | `list()`, `retrieve()`, `create()`, `listSubmissions()`, `listAllSubmissions()`, `listAll()`                                                                     |
-| `formResponses`         | `list()`, `create()`                                                                                                                                             |
+| `formResponses`         | `list()`, `create()`, `listAll()`                                                                                                                                |
 | `tasks`                 | `list()`, `retrieve()`, `create()`, `update()`, `delete()`, `listAll()`                                                                                          |
 | `taskComments`          | `list()`, `retrieve()`, `delete()`, `listAll()`                                                                                                                  |
 | `taskTemplates`         | `list()`, `retrieve()`, `listAll()`                                                                                                                              |
